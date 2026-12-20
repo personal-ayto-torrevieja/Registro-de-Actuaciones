@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de usuario — ACTOS · Registro de Actuaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --azul: #005A9C;
+    --rosa: #EF60A3;
+    --azul-claro: #e8f1fb;
+    --rosa-claro: #fde8f3;
+    --fondo: #f4f6f9;
+    --blanco: #ffffff;
+    --texto: #1e293b;
+    --gris: #64748b;
+    --borde: #e2e8f0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Sora',sans-serif; background:var(--fondo); color:var(--texto); line-height:1.7; hyphens:none; -webkit-hyphens:none; overflow-wrap:break-word; }
+
+  .portada { background:var(--azul); color:white; padding:60px 40px 50px; position:relative; overflow:hidden; }
+  .portada::before { content:''; position:absolute; top:-80px; right:-80px; width:320px; height:320px; border-radius:50%; background:rgba(239,96,163,0.18); pointer-events:none; }
+  .portada::after  { content:''; position:absolute; bottom:-60px; left:-60px; width:250px; height:250px; border-radius:50%; background:rgba(255,255,255,0.05); pointer-events:none; }
+  .portada-back { position:absolute; top:20px; right:20px; display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:white; text-decoration:none; padding:9px 16px; border-radius:100px; font-size:13px; font-weight:600; backdrop-filter:blur(6px); transition:background .2s,transform .15s; z-index:10; }
+  .portada-back:hover { background:rgba(239,96,163,0.35); transform:translateY(-1px); }
+  .portada-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(239,96,163,0.25); border:1px solid rgba(239,96,163,0.4); border-radius:100px; padding:5px 14px; font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:22px; color:#ffb8db; }
+  .portada h1 { font-size:42px; font-weight:800; line-height:1.1; margin-bottom:8px; }
+  .portada h1 span { color:var(--rosa); }
+  .portada-meta { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+  .portada-meta-item { display:flex; align-items:center; gap:8px; font-size:13px; color:rgba(255,255,255,0.75); }
+  .portada-meta-item i { color:var(--rosa); font-size:10px; }
+
+  .indice { background:var(--blanco); border-bottom:4px solid var(--rosa); padding:32px 40px; }
+  .indice h2 { font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--gris); margin-bottom:18px; }
+  .indice-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px; }
+  .indice-item { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:8px; text-decoration:none; color:var(--texto); font-size:13px; font-weight:500; transition:background .15s; border:1px solid transparent; }
+  .indice-item:hover { background:var(--azul-claro); border-color:var(--borde); color:var(--azul); }
+  .indice-item:hover .indice-num { background:var(--rosa); }
+  .indice-num { min-width:24px; height:22px; background:var(--azul); color:white; border-radius:6px; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; transition:background .15s; flex-shrink:0; }
+
+  .contenido { max-width:900px; margin:0 auto; padding:40px 24px 60px; }
+  .seccion { margin-bottom:52px; scroll-margin-top:16px; }
+  .seccion-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; padding-bottom:14px; border-bottom:2px solid var(--borde); }
+  .seccion-num { width:36px; height:36px; background:var(--azul); color:white; border-radius:10px; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .seccion-header h2 { font-size:18px; font-weight:700; color:var(--azul); line-height:1.3; }
+  .intro { font-size:13.5px; color:var(--gris); margin-bottom:16px; }
+  .subtit { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--gris); margin:22px 0 10px; }
+
+  .card { background:var(--blanco); border:1px solid var(--borde); border-radius:14px; padding:20px 22px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+  .card-title { font-size:14px; font-weight:700; color:var(--azul); margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .card-title .ico { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; background:var(--azul-claro); color:var(--azul); }
+  .card-title .ico.rosa { background:var(--rosa-claro); color:var(--rosa); }
+  .card p, .card li { font-size:13.5px; color:#475569; line-height:1.65; }
+  .card p + p { margin-top:8px; }
+  .card ul, .card ol { padding-left:18px; }
+  .card li { margin-bottom:5px; }
+
+  .aviso { border-radius:10px; padding:14px 16px; margin-bottom:14px; font-size:13px; display:flex; gap:12px; align-items:flex-start; line-height:1.6; }
+  .aviso-icon { font-size:15px; flex-shrink:0; margin-top:2px; }
+  .aviso.info { background:var(--azul-claro); border-left:4px solid var(--azul); color:#1e4976; }
+  .aviso.info .aviso-icon { color:var(--azul); }
+  .aviso.tip  { background:var(--rosa-claro); border-left:4px solid var(--rosa); color:#7d1c4a; }
+  .aviso.tip .aviso-icon { color:var(--rosa); }
+  .aviso.warn { background:#fff7e6; border-left:4px solid #f59e0b; color:#78420d; }
+  .aviso.warn .aviso-icon { color:#d97706; }
+
+  .pasos { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .paso { display:flex; gap:14px; align-items:flex-start; background:var(--blanco); border:1px solid var(--borde); border-radius:12px; padding:14px 16px; box-shadow:0 1px 4px rgba(0,0,0,.03); }
+  .paso-num { width:28px; height:28px; background:var(--rosa); color:white; border-radius:50%; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .paso-contenido > strong { display:block; font-size:13.5px; font-weight:700; color:var(--texto); margin-bottom:3px; }
+  .paso-contenido > span { display:block; font-size:13px; color:var(--gris); }
+  .paso-contenido > span strong { color:#475569; }
+
+  .btn-sim { display:inline-flex; align-items:center; gap:6px; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:700; vertical-align:baseline; border:none; text-decoration:none; white-space:nowrap; }
+  .btn-sim i { font-size:11px; }
+  .btn-rosa { background:var(--rosa); color:white; }
+  .btn-azul { background:var(--azul); color:white; }
+  .btn-claro { background:var(--azul-claro); color:var(--azul); }
+  .ruta { font-weight:700; color:var(--azul); }
+
+  .factor-grid { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .factor-item { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; background:var(--blanco); border:1px solid var(--borde); border-radius:10px; }
+  .factor-item strong { display:block; font-size:13.5px; }
+  .factor-item span { font-size:13px; color:var(--gris); }
+  .factor-pill { min-width:44px; text-align:center; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+  .f-azul { background:#dbeafe; color:#1d4ed8; }
+  .f-rosa { background:#fce7f3; color:#9d174d; }
+  .f-gris { background:#e2e8f0; color:#334155; }
+
+  .tabla-wrap { overflow-x:auto; border-radius:10px; border:1px solid var(--borde); margin-bottom:14px; background:var(--blanco); }
+  table { width:100%; border-collapse:collapse; }
+  th { background:var(--azul); color:white; font-size:11px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; padding:11px 14px; text-align:left; }
+  td { padding:10px 14px; font-size:13px; color:var(--texto); border-top:1px solid var(--borde); vertical-align:top; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  td:first-child { white-space:nowrap; }
+  .fa-td { display:inline-flex; align-items:center; gap:7px; font-weight:700; line-height:1.35; }
+  .fa-td i { color:var(--azul); font-size:14px; width:16px; text-align:center; }
+
+  /* Reproducciones de la app */
+  .toolbar-visual { background:var(--azul); border-radius:12px; padding:10px 12px; display:flex; gap:2px; justify-content:center; margin-bottom:14px; border-bottom:4px solid var(--rosa); }
+  .tv-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:8px 4px; color:rgba(255,255,255,0.92); font-size:10px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+  .tv-item i { font-size:20px; }
+  .tv-item.opc { opacity:.55; }
+  .tv-sep { width:1px; background:rgba(255,255,255,0.2); align-self:stretch; margin:4px 0; }
+
+  .barra-app { display:grid; border-radius:12px; overflow:hidden; border:1.5px solid var(--borde); margin-bottom:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06); background:white; }
+  .barra-app.c4 { grid-template-columns:repeat(4,1fr); }
+  .barra-app.c2 { grid-template-columns:repeat(2,1fr); }
+  .ba-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:12px 4px; font-size:9.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--azul); border-right:1px solid var(--borde); text-align:center; line-height:1.25; }
+  .ba-item:last-child { border-right:none; }
+  .ba-item i { font-size:19px; }
+  .ba-item.azul { background:var(--azul); color:white; }
+  .ba-item.rosa { background:var(--rosa); color:white; }
+  .ba-item.rosa-claro { background:var(--rosa-claro); color:#be185d; }
+  .ba-item.normal { text-transform:none; font-size:11.5px; letter-spacing:0; }
+
+  .acciones-grid { display:grid; grid-template-columns:1fr 1fr; border-radius:12px; overflow:hidden; margin-bottom:14px; }
+  .accion-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:12px 8px; font-size:11px; font-weight:700; color:white; }
+  .accion-item i { font-size:18px; }
+  .ac-rosa { background:var(--rosa); }
+  .ac-azul { background:var(--azul); }
+
+  .tarjetas-mini { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .tm { background:white; border:1px solid var(--borde); border-radius:10px; padding:10px 12px; }
+  .tm b { display:block; font-size:18px; color:var(--texto); line-height:1.2; }
+  .tm span { font-size:11.5px; color:var(--gris); }
+
+  .widget-grid { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+  .widget-item { display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--blanco); border:1px solid var(--borde); border-radius:10px; }
+  .widget-ico { width:34px; height:34px; border-radius:8px; background:var(--azul-claro); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .widget-ico i { color:var(--azul); font-size:14px; }
+  .widget-ico.rosa { background:var(--rosa-claro); }
+  .widget-ico.rosa i { color:var(--rosa); }
+  .widget-txt strong { display:block; font-size:13px; font-weight:700; color:var(--texto); line-height:1.4; }
+  .widget-txt span { font-size:12px; color:var(--gris); line-height:1.5; display:block; }
+
+  .chips-demo { display:flex; flex-wrap:wrap; gap:6px; padding:12px 14px; background:var(--blanco); border:1px solid var(--borde); border-radius:10px; margin-bottom:14px; }
+  .chip { display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:8px; font-size:12.5px; font-weight:500; color:var(--gris); background:#f1f5f9; }
+  .chip-on { background:var(--azul); color:white; }
+
+  .ficha-demo { background:white; border:1px solid var(--borde); border-radius:12px; overflow:hidden; margin-bottom:14px; }
+  .fd-cab { background:var(--azul); color:white; padding:10px 14px; font-size:13px; font-weight:700; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .fd-cab small { font-weight:500; font-size:11px; background:rgba(255,255,255,.18); border-radius:20px; padding:2px 9px; white-space:nowrap; }
+  .fd-fila { padding:9px 14px; border-top:1px solid var(--borde); font-size:12.5px; color:#475569; }
+  .fd-fila b { color:var(--texto); display:block; font-size:12px; }
+
+  .descargas { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+  .descarga { display:flex; align-items:center; gap:12px; width:100%; text-align:left; font-family:inherit; cursor:pointer; padding:12px 14px; background:white; border:1.5px solid var(--borde); border-radius:12px; transition:border-color .15s, background .15s; }
+  .descarga:hover { border-color:var(--azul); background:var(--azul-claro); }
+  .descarga .dico { width:38px; height:38px; border-radius:10px; background:#e8f0fe; color:#2b579a; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+  .descarga strong { display:block; font-size:13.5px; color:var(--texto); }
+  .descarga span { font-size:12px; color:var(--gris); }
+  .descarga .dflecha { margin-left:auto; color:var(--azul); font-size:15px; }
+
+
+  /* Hoja de la actuación */
+  .hoja { background:white; border:1px solid var(--borde); border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+  .hoja-cab { background:var(--azul); color:white; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; font-weight:700; border-bottom:4px solid var(--rosa); }
+  .hoja-cab i { margin-right:6px; }
+  .hoja-cab small { font-size:11px; font-weight:600; background:rgba(255,255,255,.18); border-radius:20px; padding:3px 10px; white-space:nowrap; }
+  .hoja-bloque { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--azul-claro); color:var(--azul); font-size:12.5px; font-weight:700; border-top:1px solid var(--borde); }
+  .hoja-bloque > span { width:24px; height:24px; border-radius:7px; background:var(--azul); color:white; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+  .hoja-bloque em { font-style:normal; font-weight:500; color:var(--gris); }
+  .hoja-bloque.gris { background:#f1f5f9; color:#334155; }
+  .hoja-bloque.gris > span { background:#64748b; font-size:11px; }
+  .hoja-campo { padding:12px 16px 14px; border-top:1px solid var(--borde); }
+  .hoja-campo b { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--texto); margin-bottom:4px; }
+  .hoja-campo p { font-size:13px; color:#475569; line-height:1.6; }
+  .hn { font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--rosa); color:white; font-size:11px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .hoja-ej { margin-top:8px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12.5px; color:#334155; font-style:italic; line-height:1.55; }
+  .hoja-ej span { display:block; font-style:normal; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--rosa); margin-bottom:2px; text-align:left; }
+  .hoja td { font-size:12.5px; }
+  .hoja td:first-child { white-space:nowrap; }
+  .hoja td + td { text-align:left; line-height:1.55; }
+  .hv { display:block; width:fit-content; margin-top:6px; font-size:11.5px; font-weight:700; color:var(--azul); background:var(--azul-claro); border-radius:20px; padding:2px 10px; }
+  /* Texto justificado, sin cortar palabras */
+  .intro, .card p, .card li, .aviso > span, .paso-contenido > span, .widget-txt span, .factor-item span, .hoja-campo p, .hoja-ej, td + td {
+    text-align:justify; text-justify:inter-word; text-align-last:left; hyphens:none; -webkit-hyphens:none; }
+  code { background:#1e293b; color:#7dd3fc; font-family:'JetBrains Mono',monospace; font-size:12px; padding:2px 7px; border-radius:5px; }
+
+  .footer { background:var(--azul); color:rgba(255,255,255,0.65); text-align:center; padding:28px 24px; font-size:12px; }
+  .footer strong { color:white; }
+  .footer a { color:var(--rosa); text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:6px; margin-top:22px; }
+  .footer a:hover { text-decoration:underline; }
+
+  .arriba { position:fixed; right:16px; bottom:16px; width:44px; height:44px; border-radius:50%; background:var(--azul); color:white; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 6px 16px rgba(0,90,156,.35); border:2px solid white; z-index:20; font-size:16px; }
+
+  @media(max-width:640px){
+    .portada { padding:64px 20px 36px; }
+    .portada h1 { font-size:30px; }
+    .portada-back { top:14px; right:14px; font-size:12px; padding:7px 12px; }
+    .indice { padding:24px 16px; }
+    .contenido { padding:28px 14px 48px; }
+    .card { padding:16px 16px; }
+    th, td { padding:9px 10px; }
+    td:first-child { white-space:normal; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<div class="portada" id="inicio">
+  <a href="index.html" class="portada-back"><i class="fa-solid fa-arrow-left"></i> Volver a ACTOS</a>
+  <div class="portada-badge"><i class="fa-solid fa-book-open"></i>&nbsp;Manual de usuario · Versión 2.1</div>
+  <h1>ACTOS<br><span>Registro de Actuaciones</span></h1>
+  <div class="portada-meta">
+    <div class="portada-meta-item"><i class="fa-solid fa-circle-dot"></i>Registro diario de actuaciones</div>
+    <div class="portada-meta-item"><i class="fa-solid fa-circle-dot"></i>Informes del complemento de productividad</div>
+    <div class="portada-meta-item"><i class="fa-solid fa-circle-dot"></i>Datos guardados solo en su dispositivo</div>
+  </div>
+</div>
+
+<!-- ÍNDICE -->
+<div class="indice">
+  <h2>Contenidos</h2>
+  <div class="indice-grid">
+    <a href="#s1"  class="indice-item"><span class="indice-num">1</span> ¿Qué es ACTOS?</a>
+    <a href="#s2"  class="indice-item"><span class="indice-num">2</span> Primeros pasos: perfil profesional</a>
+    <a href="#s3"  class="indice-item"><span class="indice-num">3</span> Pantalla principal</a>
+    <a href="#s4"  class="indice-item"><span class="indice-num">4</span> Barra de agilidad</a>
+    <a href="#s5"  class="indice-item"><span class="indice-num">5</span> Plantillas de registro</a>
+    <a href="#s6"  class="indice-item"><span class="indice-num">6</span> Añadir un registro</a>
+    <a href="#s7"  class="indice-item"><span class="indice-num">7</span> Factores de productividad</a>
+    <a href="#s8"  class="indice-item"><span class="indice-num">8</span> Mis registros</a>
+    <a href="#s9"  class="indice-item"><span class="indice-num">9</span> Buscar y filtrar</a>
+    <a href="#s10" class="indice-item"><span class="indice-num">10</span> Funciones y actuaciones</a>
+    <a href="#s11" class="indice-item"><span class="indice-num">11</span> Hoja de la actuación</a>
+    <a href="#s12" class="indice-item"><span class="indice-num">12</span> Plantillas Word de actuaciones</a>
+    <a href="#s13" class="indice-item"><span class="indice-num">13</span> Importar y copiar actuaciones</a>
+    <a href="#s14" class="indice-item"><span class="indice-num">14</span> Generar informes</a>
+    <a href="#s15" class="indice-item"><span class="indice-num">15</span> Informe fotográfico y galería</a>
+    <a href="#s16" class="indice-item"><span class="indice-num">16</span> Fichaje y factor 1.4</a>
+    <a href="#s17" class="indice-item"><span class="indice-num">17</span> Consulta y estadísticas</a>
+    <a href="#s18" class="indice-item"><span class="indice-num">18</span> Seguridad y copias</a>
+    <a href="#s19" class="indice-item"><span class="indice-num">19</span> Apariencia, instalación y avisos</a>
+  </div>
+</div>
+
+<div class="contenido">
+
+  <!-- 1 -->
+  <div class="seccion" id="s1">
+    <div class="seccion-header"><div class="seccion-num">1</div><h2>¿Qué es ACTOS?</h2></div>
+    <div class="card">
+      <p><strong>ACTOS</strong> es una aplicación para registrar, organizar y documentar las actuaciones realizadas en el puesto de trabajo y justificar el <strong>complemento de productividad</strong>. La aplicación se entrega vacía: cada persona usuaria añade sus propias actuaciones y sus propias fichas.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-list-check"></i></span> ¿Para qué sirve?</div>
+      <ul>
+        <li>Registrar cada actuación con fecha, descripción, zona, factor y fotografías.</li>
+        <li>Preparar una ficha por actuación con los datos que aparecen en los informes.</li>
+        <li>Generar los informes de los factores 1.1, 1.2, 1.3 y 1.4 en Word o PDF.</li>
+        <li>Crear un informe fotográfico justificativo.</li>
+        <li>Llevar el tiempo de productividad del factor 1.4 a partir del fichaje.</li>
+        <li>Consultar estadísticas, calendario e historial de cambios.</li>
+      </ul>
+    </div>
+    <div class="aviso info">
+      <i class="fa-solid fa-circle-info aviso-icon"></i>
+      <span>Todos los datos se guardan <strong>solo en este dispositivo</strong>, dentro del navegador. No se envían a ningún servidor. Por eso es importante hacer copias de seguridad (apartado 18).</span>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="seccion" id="s2">
+    <div class="seccion-header"><div class="seccion-num">2</div><h2>Primeros pasos: perfil profesional</h2></div>
+    <p class="intro">Antes de registrar actuaciones, configure sus datos. Aparecen en la cabecera de todos los informes.</p>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Pulse «Perfil» en la barra superior</strong><span>Se abre la ventana «Perfil profesional».</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Complete sus datos</strong><span>Nombre, DNI, puesto, lugar de trabajo y departamento o concejalía.</span></div></div>
+      <div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Active «Fichaje de movilidad» si lo necesita</strong><span>Muestra el botón «Fichaje» en la barra superior (apartado 16).</span></div></div>
+      <div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Pulse «Guardar datos»</strong><span>Puede modificarlos en cualquier momento desde el mismo botón.</span></div></div>
+    </div>
+    <div class="aviso tip">
+      <i class="fa-solid fa-graduation-cap aviso-icon"></i>
+      <span><strong>Personal de Educación:</strong> si en «Departamento / Concejalía» escribe un nombre que contiene la palabra <strong>Educación</strong>, los informes usan automáticamente los textos propios de los centros educativos (punto 2 del informe y referencias al centro).</span>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="seccion" id="s3">
+    <div class="seccion-header"><div class="seccion-num">3</div><h2>Pantalla principal</h2></div>
+    <p class="intro">La barra azul de la parte superior contiene los botones principales:</p>
+    <div class="toolbar-visual">
+      <div class="tv-item"><i class="fa-solid fa-bars"></i>Menú</div>
+      <div class="tv-sep"></div>
+      <div class="tv-item"><i class="fa-regular fa-user"></i>Perfil</div>
+      <div class="tv-sep"></div>
+      <div class="tv-item opc"><i class="fa-regular fa-clock"></i>Fichaje</div>
+      <div class="tv-sep"></div>
+      <div class="tv-item"><i class="fa-solid fa-filter"></i>Filtrar</div>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Botón</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-bars"></i>Menú</span></td><td>Abre el menú lateral con todas las opciones.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-regular fa-user"></i>Perfil</span></td><td>Datos del usuario que aparecen en los informes.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-regular fa-clock"></i>Fichaje</span></td><td>Solo aparece si activa «Fichaje de movilidad» en el perfil.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-filter"></i>Filtrar</span></td><td>Panel de búsqueda y filtros de la tabla de registros.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="subtit">Debajo de la barra</p>
+    <div class="card">
+      <p>Bajo el logotipo se muestra un panel con los registros de <strong>Hoy</strong>, del <strong>Mes</strong> y el <strong>Total</strong>, junto a un gráfico. El icono <i class="fa-solid fa-sliders" style="color:var(--azul)"></i> del gráfico permite elegir qué gráfico se muestra (apartado 17).</p>
+    </div>
+    <p class="subtit">Menú lateral</p>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Grupo</th><th>Opciones</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Gestión</strong></td><td>Registros · Instalar app · Estado de protección · Importar fichaje (PDF)</td></tr>
+          <tr><td><strong>Informes</strong></td><td>Funciones y actuaciones · Generar informes · Seguimiento de factores</td></tr>
+          <tr><td><strong>Consulta</strong></td><td>Galería fotográfica · Panel de estadísticas · Calendario de actuaciones · Historial de modificaciones</td></tr>
+          <tr><td><strong>Pantalla</strong></td><td>Apariencia</td></tr>
+          <tr><td><strong>Documentación</strong></td><td>Ayuda (este manual) · Guía de actuaciones (PDF)</td></tr>
+          <tr><td><strong>Sesión</strong></td><td>Salir</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="seccion" id="s4">
+    <div class="seccion-header"><div class="seccion-num">4</div><h2>Barra de agilidad</h2></div>
+    <p class="intro">Encima del formulario hay cuatro botones para registrar más rápido:</p>
+    <div class="barra-app c4">
+      <div class="ba-item azul"><i class="fa-solid fa-rotate"></i>Reiniciar</div>
+      <div class="ba-item"><i class="fa-regular fa-copy"></i>Copiar</div>
+      <div class="ba-item"><i class="fa-solid fa-lock-open"></i>Fijar</div>
+      <div class="ba-item"><i class="fa-regular fa-star"></i>Plantillas</div>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Botón</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-rotate"></i>Reiniciar</span></td><td>Vuelve a cargar la aplicación con el formulario limpio.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-regular fa-copy"></i>Copiar</span></td><td>Guarda el registro y <strong>mantiene el formulario relleno</strong> para añadir otro parecido.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-lock-open"></i>Fijar</span></td><td>Bloquea la <strong>actuación</strong> y la <strong>zona</strong> (aparece un candado rosa). Al guardar o limpiar, solo se vacían la descripción y el número. Vuelva a pulsar para desbloquear.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-regular fa-star"></i>Plantillas</span></td><td>Abre sus plantillas de registro (apartado 5).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="seccion" id="s5">
+    <div class="seccion-header"><div class="seccion-num">5</div><h2>Plantillas de registro</h2></div>
+    <p class="intro">Las plantillas guardan las actuaciones que se repiten a menudo para cargarlas en el formulario con un solo toque.</p>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-regular fa-star"></i></span> Qué guarda una plantilla</div>
+      <p>La <strong>actuación</strong>, la <strong>descripción</strong>, la <strong>zona</strong> y el <strong>factor</strong>. La fecha y el número de actuaciones se indican en cada registro.</p>
+    </div>
+    <p class="subtit">Crear una plantilla</p>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Rellene el formulario</strong><span>Como mínimo, la actuación.</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Pulse «Plantillas» en la barra de agilidad</strong><span>Se abre la ventana «Plantillas».</span></div></div>
+      <div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Pulse «Guardar formulario actual»</strong><span>La plantilla aparece en la lista «Tus plantillas». No se guardan plantillas repetidas.</span></div></div>
+    </div>
+    <div class="aviso info">
+      <i class="fa-solid fa-circle-info aviso-icon"></i>
+      <span>También puede crear plantillas desde registros ya guardados: márquelos en la tabla y pulse <span class="btn-sim btn-claro"><i class="fa-solid fa-star"></i> Plantilla</span> en la barra inferior (apartado 8).</span>
+    </div>
+    <p class="subtit">Usar y eliminar</p>
+    <div class="card">
+      <ul>
+        <li><strong>Cargar:</strong> pulse una plantilla de la lista. Sus datos pasan al formulario; elija la fecha y pulse «Guardar».</li>
+        <li><strong>Eliminar:</strong> pulse el icono de papelera de la plantilla.</li>
+      </ul>
+    </div>
+    <div class="aviso tip">
+      <i class="fa-solid fa-lightbulb aviso-icon"></i>
+      <span>No confunda estas plantillas de registro con las <strong>plantillas Word de actuaciones</strong> (apartado 12), que sirven para preparar las fichas de los informes.</span>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="seccion" id="s6">
+    <div class="seccion-header"><div class="seccion-num">6</div><h2>Añadir un registro</h2></div>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Fecha del registro</strong><span>Elija <strong>Día único</strong> (una fecha) o <strong>Período</strong> (fecha de inicio y de fin). El indicador «Último» muestra la fecha del último registro guardado.</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Actuación</strong><span>Nombre de la tarea, por ejemplo «Atención al público». Al escribir aparecen sugerencias con las actuaciones ya usadas y las de sus fichas. Si elige una de ellas, el factor se pone solo.</span></div></div>
+      <div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Descripción y zona</strong><span>Detalle de lo realizado y lugar (sala, aula, pasillo…). Son opcionales, pero enriquecen los informes.</span></div></div>
+      <div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Factor de productividad</strong><span>Toque el campo y elija el factor en la cuadrícula (apartado 7).</span></div></div>
+      <div class="paso"><div class="paso-num">5</div><div class="paso-contenido"><strong>Adjuntar (opcional)</strong><span>Cámara (foto directa), Galería o Archivos (PDF, Word u otros).</span></div></div>
+      <div class="paso"><div class="paso-num">6</div><div class="paso-contenido"><strong>Nº de actuaciones</strong><span>Use − y + para indicar cuántas veces se realizó. En el factor 1.4 este campo cambia a <strong>Tiempo (HH:MM)</strong>.</span></div></div>
+      <div class="paso"><div class="paso-num">7</div><div class="paso-contenido"><strong>Pulse «Guardar»</strong><span>El registro aparece en «Mis registros».</span></div></div>
+    </div>
+    <div class="acciones-grid">
+      <div class="accion-item ac-rosa"><i class="fa-solid fa-eraser"></i>Limpiar</div>
+      <div class="accion-item ac-azul"><i class="fa-regular fa-floppy-disk"></i>Guardar</div>
+    </div>
+    <div class="aviso info">
+      <i class="fa-solid fa-circle-info aviso-icon"></i>
+      <span><strong>Limpiar</strong> vacía el formulario sin guardar. Si «Fijar» está activo, conserva la actuación y la zona.</span>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="seccion" id="s7">
+    <div class="seccion-header"><div class="seccion-num">7</div><h2>Factores de productividad</h2></div>
+    <p class="intro">Cada registro se asigna a un factor. El factor decide en qué informe aparece.</p>
+    <div class="factor-grid">
+      <div class="factor-item"><span class="factor-pill f-azul">1.1</span><div><strong>Actividad Extraordinaria</strong><span>Tareas extraordinarias realizadas fuera de las funciones habituales del puesto.</span></div></div>
+      <div class="factor-item"><span class="factor-pill f-rosa">1.2</span><div><strong>Funciones Adicionales</strong><span>Funciones asumidas de forma continuada, además de las propias del puesto.</span></div></div>
+      <div class="factor-item"><span class="factor-pill f-rosa">1.3</span><div><strong>Iniciativa y Mejora grupal</strong><span>Iniciativas de mejora de la organización del servicio.</span></div></div>
+      <div class="factor-item"><span class="factor-pill f-azul">1.4</span><div><strong>Especial Atención al Servicio</strong><span>Tiempo de productividad. Se registra en horas y minutos, en el formulario o desde el fichaje (apartado 16).</span></div></div>
+      <div class="factor-item"><span class="factor-pill f-gris">PAP</span><div><strong>Plan de Actuación Pendiente</strong><span>No tiene informe propio ni necesita ficha.</span></div></div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="seccion" id="s8">
+    <div class="seccion-header"><div class="seccion-num">8</div><h2>Mis registros</h2></div>
+    <p class="intro">La tarjeta «Mis registros» muestra la fecha, el número de registros y actuaciones, y la tabla con sus registros.</p>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Elemento</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-shield-halved"></i>Escudo</span></td><td>Abre «Seguridad y copias». Un punto avisa si conviene hacer una copia.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-ellipsis"></i>Opciones</span></td><td>Botón ⋯ con las opciones de la tabla (ver abajo).</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-magnifying-glass"></i>Buscar</span></td><td>Busca por cualquier texto de los registros.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-list"></i>Ver todos</span></td><td>Botón redondo con el total. Rosa: se ve solo una parte; al pulsarlo se ven todos. Azul: ya se ven todos; al pulsarlo vuelve al último día.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="subtit">Marcar registros</p>
+    <p class="intro">Marque la casilla de uno o varios registros. Aparece una barra en la parte inferior:</p>
+    <div class="barra-app c4">
+      <div class="ba-item normal"><i class="fa-solid fa-pen-to-square"></i>Editar</div>
+      <div class="ba-item normal"><i class="fa-solid fa-copy"></i>Usar</div>
+      <div class="ba-item normal"><i class="fa-solid fa-star"></i>Plantilla</div>
+      <div class="ba-item normal rosa-claro"><i class="fa-solid fa-trash-can"></i>Eliminar</div>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Botón</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Editar</strong></td><td>Modifica el registro marcado (solo uno).</td></tr>
+          <tr><td><strong>Usar</strong></td><td>Copia el registro al formulario para crear uno nuevo. Revíselo y pulse «Guardar».</td></tr>
+          <tr><td><strong>Plantilla</strong></td><td>Añade los registros marcados a sus plantillas.</td></tr>
+          <tr><td><strong>Eliminar</strong></td><td>Borra los registros marcados (pide confirmación).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="subtit">Menú ⋯ de la tabla</p>
+    <div class="widget-grid">
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-filter"></i></div><div class="widget-txt"><strong>Filtrar por factor</strong><span>Muestra un único factor.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-table-cells-large"></i></div><div class="widget-txt"><strong>Vista de tarjetas</strong><span>Formato para pantallas pequeñas.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-arrow-down-wide-short"></i></div><div class="widget-txt"><strong>Ordenar registros</strong><span>Ordena la tabla por fecha.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-table-columns"></i></div><div class="widget-txt"><strong>Configurar columnas</strong><span>Elija las columnas visibles.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-expand"></i></div><div class="widget-txt"><strong>Pantalla completa</strong><span>Amplía la tabla a toda la pantalla.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-rotate-left"></i></div><div class="widget-txt"><strong>Deshacer el último cambio</strong><span>Recupera el estado anterior al último cambio.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-share-nodes"></i></div><div class="widget-txt"><strong>Compartir</strong><span>Envía los registros por WhatsApp, correo o en Excel.</span></div></div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="seccion" id="s9">
+    <div class="seccion-header"><div class="seccion-num">9</div><h2>Buscar y filtrar</h2></div>
+    <p class="intro">El botón «Filtrar» de la barra superior abre el panel de filtros:</p>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Filtro</th><th>Opciones</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Período</strong></td><td>Último día, Hoy, Esta semana, Este mes, Este semestre, Este año, Todo.</td></tr>
+          <tr><td><strong>Rango</strong></td><td>Fechas «Desde» y «Hasta».</td></tr>
+          <tr><td><strong>Factor</strong></td><td>Todos, 1.1, 1.2 o 1.3.</td></tr>
+          <tr><td><strong>Adjuntos</strong></td><td>Todos, solo con imágenes o solo sin imágenes.</td></tr>
+          <tr><td><strong>Búsqueda libre</strong></td><td>Cualquier texto de los registros.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chips-demo">
+      <span class="chip">Último día</span><span class="chip chip-on">Este mes</span><span class="chip">Este semestre</span><span class="chip">Todo</span>
+    </div>
+    <div class="aviso info">
+      <i class="fa-solid fa-circle-info aviso-icon"></i>
+      <span>Pulse <strong>Aplicar</strong> para filtrar y <strong>Limpiar</strong> para volver a ver los registros sin filtros.</span>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="seccion" id="s10">
+    <div class="seccion-header"><div class="seccion-num">10</div><h2>Funciones y actuaciones</h2></div>
+    <p class="intro">Abra <span class="ruta">Menú → Informes → Funciones y actuaciones</span>. Aquí se prepara una <strong>ficha por cada actuación</strong>. Los informes toman de la ficha los valores de la tabla y los textos de la memoria justificativa.</p>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-layer-group"></i></span> Pestañas 1.1, 1.2 y 1.3</div>
+      <p>Cada pestaña muestra las fichas de ese factor, con su estado: <strong>Ficha completa</strong> o <strong>Ficha incompleta</strong> (por ejemplo, «3 de 5»), sus valores y cuántas veces aparece en los registros. Los factores 1.4 y PAP no necesitan ficha.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-file-pen"></i></span> Qué tiene una ficha</div>
+      <p>El <strong>nombre</strong> de la actuación, la <strong>tabla del informe</strong> con sus valores y la <strong>memoria justificativa</strong> de cinco apartados. Lo que se pide en cada campo, con ejemplos, está en la <strong>Hoja de la actuación</strong> (apartado 11).</p>
+    </div>
+    <div class="aviso warn">
+      <i class="fa-solid fa-triangle-exclamation aviso-icon"></i>
+      <span>El <strong>nombre de la ficha</strong> debe coincidir con el nombre de la actuación en los registros. Si cambia el nombre de una ficha, sus registros pasan al nombre nuevo.</span>
+    </div>
+    <p class="subtit">Crear una ficha</p>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Elija la pestaña del factor</strong><span>1.1, 1.2 o 1.3.</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Pulse «Añadir actuación»</strong><span>O pulse una actuación de la lista «En los registros, sin ficha».</span></div></div>
+      <div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Complete el nombre, la tabla y la memoria</strong><span>Siga la Hoja de la actuación (apartado 11). Los apartados vacíos se completan en el informe con un texto genérico.</span></div></div>
+      <div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Pulse «Guardar actuación»</strong><span>Para borrarla, ábrala y pulse «Eliminar ficha».</span></div></div>
+    </div>
+    <p class="subtit">En los registros, sin ficha</p>
+    <div class="card">
+      <p>Esta lista muestra las actuaciones que ya tienen registros pero todavía no tienen ficha. En el informe salen con texto genérico hasta que se cree su ficha.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico rosa"><i class="fa-solid fa-code-merge"></i></span> Unir con otra actuación</div>
+      <p>Si al abrir una actuación sin ficha la aplicación encuentra una ficha parecida, muestra el recuadro <strong>«¿Es la misma que otra actuación?»</strong> con la ficha más similar ya elegida. Pulse <strong>«Unir con esta actuación»</strong> y sus registros pasan a esa ficha. Si no es la misma, cree su propia ficha más abajo.</p>
+    </div>
+    <p class="subtit">Barra inferior de la ventana</p>
+    <div class="barra-app c4">
+      <div class="ba-item normal"><i class="fa-solid fa-cloud-arrow-down"></i>Guardar<br>copia</div>
+      <div class="ba-item normal"><i class="fa-solid fa-cloud-arrow-up"></i>Recuperar<br>copia</div>
+      <div class="ba-item normal"><i class="fa-solid fa-file-import"></i>Importar<br>informes</div>
+      <div class="ba-item normal"><i class="fa-solid fa-file-circle-plus"></i>Importar<br>actuaciones</div>
+    </div>
+    <p class="intro">Sus funciones se explican en los apartados 12 y 13.</p>
+  </div>
+
+  <!-- 11 -->
+  <div class="seccion" id="s11">
+    <div class="seccion-header"><div class="seccion-num">11</div><h2>Hoja de la actuación: qué se pide</h2></div>
+    <p class="intro">Al pulsar «Añadir actuación» se abre la ventana «Nueva actuación». Se piden tres bloques: el nombre, la tabla del informe y la memoria justificativa. <strong>La memoria es igual para los factores 1.1, 1.2 y 1.3</strong>; solo cambia la tabla.</p>
+
+    <div class="hoja">
+      <div class="hoja-cab">
+        <span><i class="fa-solid fa-file-pen"></i> Nueva actuación</span>
+        <small>Factores 1.1 · 1.2 · 1.3</small>
+      </div>
+
+      <div class="hoja-bloque"><span>A</span> Nombre de la actuación</div>
+      <div class="hoja-campo">
+        <b>Nombre de la actuación</b>
+        <p>Un nombre breve y claro de la tarea. Debe ser el mismo que se usa en los registros: si la actuación ya tiene registros, ábrala desde la lista «En los registros, sin ficha» y el nombre coincidirá.</p>
+        <div class="hoja-ej"><span>Ejemplo</span>Atención al público fuera de horario</div>
+      </div>
+
+      <div class="hoja-bloque"><span>B</span> Tabla del informe <em>(cambia según el factor)</em></div>
+      <div class="hoja-campo">
+        <p>Elija un valor en cada fila. Aparece marcado <strong>Alta</strong> (o <strong>Sí</strong>); cámbielo si no corresponde.</p>
+        <div class="tabla-wrap" style="margin:10px 0 0;">
+          <table>
+            <thead><tr><th>Factor</th><th>Se pide</th></tr></thead>
+            <tbody>
+              <tr><td><span class="factor-pill f-azul">1.1</span></td><td>Complejidad<br>Impacto en el servicio<span class="hv">Baja · Media · Alta</span></td></tr>
+              <tr><td><span class="factor-pill f-rosa">1.2</span></td><td>Nivel de dificultad<br>Responsabilidad asumida<span class="hv">Baja · Media · Alta</span></td></tr>
+              <tr><td><span class="factor-pill f-rosa">1.3</span></td><td>Alcance departamental de la iniciativa<br>Tiempo de estudio y preparación de más de 30 días<br>Efectiva implantación de la mejora<span class="hv">Sí · No</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="hoja-bloque"><span>C</span> Memoria justificativa <em>(igual para todos los factores)</em></div>
+      <div class="hoja-campo">
+        <b><i class="hn">1</i> Situación de partida / Necesidad detectada</b>
+        <p>Qué ocurría antes o qué necesidad se detectó y dio lugar a la actuación.</p>
+        <div class="hoja-ej"><span>Ejemplo</span>Fuera del horario de atención se recibían consultas y visitas que quedaban sin atender.</div>
+      </div>
+      <div class="hoja-campo">
+        <b><i class="hn">2</i> Objetivos perseguidos</b>
+        <p>Qué se pretendía conseguir con la actuación.</p>
+        <div class="hoja-ej"><span>Ejemplo</span>Atender a las personas usuarias y evitar demoras en sus gestiones.</div>
+      </div>
+      <div class="hoja-campo">
+        <b><i class="hn">3</i> Actuaciones concretas desarrolladas</b>
+        <p>Qué se hace exactamente. Este texto también se usa en el punto 2 del informe (exposición general).</p>
+        <div class="hoja-ej"><span>Ejemplo</span>Recepción de visitas, información sobre trámites y derivación al servicio correspondiente.</div>
+      </div>
+      <div class="hoja-campo">
+        <b><i class="hn">4</i> Resultados obtenidos / Impacto</b>
+        <p>Qué ha mejorado gracias a la actuación. En el factor 1.3 se llama «Resultados obtenidos / Impacto en la organización».</p>
+        <div class="hoja-ej"><span>Ejemplo</span>Se han atendido todas las consultas recibidas y se ha reducido el tiempo de espera.</div>
+      </div>
+      <div class="hoja-campo">
+        <b><i class="hn">5</i> Medios y recursos utilizados</b>
+        <p>Material, equipos o herramientas empleados.</p>
+        <div class="hoja-ej"><span>Ejemplo</span>Teléfono, registro de visitas y equipo informático.</div>
+      </div>
+
+      <div class="hoja-bloque gris"><span><i class="fa-solid fa-wand-magic-sparkles"></i></span> Lo completa la aplicación</div>
+      <div class="hoja-campo">
+        <p>No hace falta escribirlo: el apartado <strong>Plazos y Concreción</strong>, las fechas, las zonas, el número de intervenciones, sus datos personales y los totales se toman de los registros y del perfil al generar el informe.</p>
+      </div>
+    </div>
+
+    <div class="aviso tip">
+      <i class="fa-solid fa-lightbulb aviso-icon"></i>
+      <span>Escriba frases completas y sin abreviaturas. No repita el título del apartado: el informe ya lo pone delante de su texto. Si deja un apartado vacío, la ficha queda como «incompleta» y el informe usa un texto genérico.</span>
+    </div>
+  </div>
+
+  <!-- 12 -->
+  <div class="seccion" id="s12">
+    <div class="seccion-header"><div class="seccion-num">12</div><h2>Plantillas Word de actuaciones</h2></div>
+    <p class="intro">Si prefiere redactar sus actuaciones con calma en el ordenador, use estas plantillas Word. Tienen el mismo formato que los informes de la aplicación. Una vez completadas, la aplicación las lee y crea las fichas automáticamente.</p>
+    <div class="descargas">
+      <button type="button" class="descarga" onclick="descargarPlantilla('11')"><span class="dico"><i class="fa-solid fa-file-word"></i></span><span><strong>Plantilla factor 1.1</strong><span>Actividad Extraordinaria · Word (.docx)</span></span><i class="fa-solid fa-download dflecha"></i></button>
+      <button type="button" class="descarga" onclick="descargarPlantilla('12')"><span class="dico"><i class="fa-solid fa-file-word"></i></span><span><strong>Plantilla factor 1.2</strong><span>Funciones Adicionales · Word (.docx)</span></span><i class="fa-solid fa-download dflecha"></i></button>
+      <button type="button" class="descarga" onclick="descargarPlantilla('13')"><span class="dico"><i class="fa-solid fa-file-word"></i></span><span><strong>Plantilla factor 1.3</strong><span>Iniciativa y Mejora grupal · Word (.docx)</span></span><i class="fa-solid fa-download dflecha"></i></button>
+    </div>
+    <p class="subtit">Cómo completarla</p>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Descargue la plantilla del factor</strong><span>Ábrala con Word, ONLYOFFICE, LibreOffice o Google Docs.</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Sustituya los textos entre corchetes</strong><span>Lo importante es el <strong>nombre de cada actuación</strong>, los <strong>valores de la tabla</strong> (Alta / Media / Baja o Sí / No) y los <strong>cinco apartados de la memoria</strong>. Qué escribir en cada uno se explica en la Hoja de la actuación (apartado 11). Los datos personales y los totales no hace falta rellenarlos: la aplicación los calcula al generar el informe.</span></div></div>
+      <div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Añada o quite actuaciones</strong><span>Para añadir una actuación, copie el bloque completo de otra (desde su nombre hasta «Plazos y Concreción») y cambie el nombre y los textos. Borre los bloques que no use.</span></div></div>
+      <div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Guarde el documento</strong><span>En Word (.docx) o en PDF.</span></div></div>
+    </div>
+    <p class="subtit">Cargarla en la aplicación</p>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Abra «Funciones y actuaciones»</strong><span><span class="ruta">Menú → Informes → Funciones y actuaciones</span>.</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Pulse «Importar informes»</strong><span>Elija el documento. Puede elegir varios a la vez.</span></div></div>
+      <div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Revise las actuaciones encontradas</strong><span>Cada una indica cuántos apartados se han leído y sus valores. Puede corregir el nombre y desmarcar las que no quiera.</span></div></div>
+      <div class="paso"><div class="paso-num">4</div><div class="paso-contenido"><strong>Pulse «Crear N actuaciones»</strong><span>Las fichas quedan creadas en su factor.</span></div></div>
+    </div>
+    <div class="aviso tip">
+      <i class="fa-solid fa-lightbulb aviso-icon"></i>
+      <span>«Importar informes» también lee <strong>informes de semestres anteriores</strong> (Word o PDF) generados con ACTOS o con un formato parecido.</span>
+    </div>
+  </div>
+
+  <!-- 13 -->
+  <div class="seccion" id="s13">
+    <div class="seccion-header"><div class="seccion-num">13</div><h2>Importar y copiar actuaciones</h2></div>
+    <p class="intro">Las fichas se pueden guardar en un archivo <code>.json</code> y pasar a otro dispositivo o a otra persona.</p>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Botón</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-cloud-arrow-down"></i>Guardar copia</span></td><td>Descarga todas sus fichas en un archivo. Un punto rosa avisa si hay fichas nuevas o cambiadas sin copia.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-cloud-arrow-up"></i>Recuperar copia</span></td><td>Carga <strong>todas</strong> las fichas de una copia. Puede <strong>añadirlas</strong> a las actuales (las que ya existen no se modifican) o <strong>sustituir</strong> las actuales. Los registros nunca se borran.</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-file-import"></i>Importar informes</span></td><td>Lee informes Word o PDF y las plantillas Word (apartado 12).</td></tr>
+          <tr><td><span class="fa-td"><i class="fa-solid fa-file-circle-plus"></i>Importar actuaciones</span></td><td>Abre un archivo de actuaciones (<code>.json</code>) y permite <strong>elegir una a una</strong> las que se añaden.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico rosa"><i class="fa-solid fa-box-open"></i></span> Paquetes de actuaciones</div>
+      <p>Un compañero o el servicio puede compartir un paquete con las actuaciones habituales del puesto. Ábralo con <strong>«Importar actuaciones»</strong>, marque las que le interesen y revise después cada ficha para adaptarla a su trabajo.</p>
+    </div>
+    <div class="aviso warn">
+      <i class="fa-solid fa-triangle-exclamation aviso-icon"></i>
+      <span>Si una actuación importada ya existe, se indica «Ya existe»: si la marca, se sustituye la ficha actual.</span>
+    </div>
+  </div>
+
+  <!-- 14 -->
+  <div class="seccion" id="s14">
+    <div class="seccion-header"><div class="seccion-num">14</div><h2>Generar informes</h2></div>
+    <p class="intro">Abra <span class="ruta">Menú → Informes → Generar informes</span>.</p>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Elija el factor, el año y el semestre</strong><span>1.º semestre (enero a junio) o 2.º semestre (julio a diciembre).</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Pulse «Generar documento»</strong><span>La aplicación prepara el informe con sus registros y sus fichas.</span></div></div>
+      <div class="paso"><div class="paso-num">3</div><div class="paso-contenido"><strong>Elija el formato</strong><span>Word (.docx), PDF, PDF firmado con certificado o Imprimir.</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-file-lines"></i></span> Contenido del informe (1.1, 1.2 y 1.3)</div>
+      <ol>
+        <li>Indicadores: sus datos, la tabla de actuaciones con sus valores y el grado alcanzado.</li>
+        <li>Exposición general de las actuaciones realizadas.</li>
+        <li>Memoria justificativa de cada actuación, con fechas, zonas y número de intervenciones tomados de los registros.</li>
+        <li>Total de actuaciones del semestre.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-file-signature"></i></span> PDF firmado con certificado</div>
+      <p>Firma el PDF con su certificado digital en archivo <code>.p12</code> o <code>.pfx</code>. Puede recordar el certificado en este dispositivo; la contraseña nunca se guarda.</p>
+    </div>
+    <div class="aviso info">
+      <i class="fa-solid fa-circle-info aviso-icon"></i>
+      <span>El informe del factor 1.4 es un <strong>informe orientativo de control del servicio</strong>. Desde esta ventana también se abre el <strong>Informe fotográfico</strong> (apartado 15).</span>
+    </div>
+    <div class="aviso tip">
+      <i class="fa-solid fa-lightbulb aviso-icon"></i>
+      <span>Cuanto más completas estén las fichas, mejor redactado sale el informe. Revise el estado de cada ficha en «Funciones y actuaciones» antes de generarlo.</span>
+    </div>
+  </div>
+
+  <!-- 15 -->
+  <div class="seccion" id="s15">
+    <div class="seccion-header"><div class="seccion-num">15</div><h2>Informe fotográfico y galería</h2></div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-camera"></i></span> Informe fotográfico</div>
+      <p>Se abre desde <span class="ruta">Generar informes → Informe fotográfico</span>. Añada una o varias imágenes, indique su factor y una descripción, elija el semestre y pulse <strong>«Generar documento»</strong>.</p>
+      <p>Con <strong>«Guardar borrador»</strong> puede dejarlo a medias y continuarlo más tarde con <strong>«Cargar borrador»</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-regular fa-images"></i></span> Galería fotográfica</div>
+      <p>En <span class="ruta">Menú → Consulta → Galería fotográfica</span> se ven todas las fotos adjuntadas a los registros.</p>
+    </div>
+  </div>
+
+  <!-- 16 -->
+  <div class="seccion" id="s16">
+    <div class="seccion-header"><div class="seccion-num">16</div><h2>Fichaje y factor 1.4</h2></div>
+    <p class="intro">El factor 1.4 recoge el tiempo de productividad. Hay dos formas de registrarlo, además de hacerlo a mano en el formulario.</p>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-regular fa-clock"></i></span> Botón «Fichaje»</div>
+      <p>Actívelo en el perfil con «Fichaje de movilidad». Al pulsarlo puede marcar la <strong>entrada</strong> y la <strong>salida de productividad</strong>; la aplicación apunta la hora y abre el portal de fichaje. Mientras está en curso, una tira bajo la barra superior muestra el tiempo.</p>
+      <p>La primera vez, el portal le pedirá su tarjeta y contraseña; el navegador le ofrecerá guardarlas.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-file-pdf"></i></span> Importar fichaje (PDF)</div>
+      <ol>
+        <li>Descargue el resumen de fichajes en PDF desde el portal.</li>
+        <li>Abra <span class="ruta">Menú → Gestión → Importar fichaje (PDF)</span> y pulse «Seleccionar PDF de fichaje».</li>
+        <li>Revise los días encontrados y confirme. Se crea un registro por día en el factor 1.4.</li>
+      </ol>
+    </div>
+    <div class="aviso info">
+      <i class="fa-solid fa-circle-info aviso-icon"></i>
+      <span>No se guarda nada hasta que confirme. Los días que ya tienen registro aparecen sin marcar.</span>
+    </div>
+    <div class="aviso warn">
+      <i class="fa-solid fa-triangle-exclamation aviso-icon"></i>
+      <span>ACTOS abre el portal de fichaje, pero no guarda ni envía sus credenciales.</span>
+    </div>
+  </div>
+
+  <!-- 17 -->
+  <div class="seccion" id="s17">
+    <div class="seccion-header"><div class="seccion-num">17</div><h2>Consulta y estadísticas</h2></div>
+    <div class="widget-grid">
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-chart-pie"></i></div><div class="widget-txt"><strong>Seguimiento de factores</strong><span>Por año y semestre: registros por mes y, para cada factor, registros, actuaciones, días, fotos y porcentaje, con acceso directo a su informe.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-chart-column"></i></div><div class="widget-txt"><strong>Panel de estadísticas</strong><span>Elija el gráfico de la pantalla principal: Día más productivo, Última actuación, Factor dominante, Progreso semanal, Media diaria, Zonas más activas o Días activos. También fija los objetivos semanal y diario.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-regular fa-calendar"></i></div><div class="widget-txt"><strong>Calendario de actuaciones</strong><span>Vista mensual con el número de registros de cada día. Toque un día para ver sus registros.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="widget-txt"><strong>Historial de modificaciones</strong><span>Altas, ediciones, eliminaciones y adjuntos, con filtros.</span></div></div>
+      <div class="widget-item"><div class="widget-ico"><i class="fa-solid fa-table-list"></i></div><div class="widget-txt"><strong>Registros</strong><span>Resumen de sus datos, exportación en PDF o Excel y eliminación de registros por semestre, año o todos (pide confirmación).</span></div></div>
+    </div>
+  </div>
+
+  <!-- 18 -->
+  <div class="seccion" id="s18">
+    <div class="seccion-header"><div class="seccion-num">18</div><h2>Seguridad y copias</h2></div>
+    <p class="intro">Pulse el escudo de «Mis registros» o <span class="ruta">Menú → Gestión → Estado de protección</span>.</p>
+    <div class="card">
+      <p>La ventana muestra el estado de su última copia, los datos guardados en el dispositivo (registros, fotografías, archivos y espacio ocupado) y dónde se guardan.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-lock"></i></span> Almacenamiento protegido</div>
+      <p>Pulse <span class="btn-sim btn-claro">Activar</span> para pedir al navegador que no borre los datos si se queda sin espacio. Si no se activa, pruebe a instalar la aplicación (apartado 19).</p>
+    </div>
+    <div class="barra-app c2">
+      <div class="ba-item azul normal"><i class="fa-solid fa-cloud-arrow-down"></i>Crear copia</div>
+      <div class="ba-item normal" style="background:#e6f0f8;"><i class="fa-solid fa-cloud-arrow-up"></i>Restaurar copia</div>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Botón</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Crear copia</strong></td><td>Descarga un archivo <code>.json</code> con todos los registros, fotos y archivos adjuntos.</td></tr>
+          <tr><td><strong>Restaurar copia</strong></td><td>Sustituye los datos actuales por los de una copia (pide confirmación).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso warn">
+      <i class="fa-solid fa-triangle-exclamation aviso-icon"></i>
+      <span>Si borra los datos del navegador, desinstala la aplicación o cambia de móvil, <strong>los datos se pierden</strong> salvo que tenga una copia. Guárdela fuera del móvil: en Drive, en el correo o en un USB.</span>
+    </div>
+    <div class="aviso tip">
+      <i class="fa-solid fa-lightbulb aviso-icon"></i>
+      <span>Haga una copia al menos una vez por semana y siempre antes de generar un informe importante. Las fichas tienen su propia copia en «Funciones y actuaciones» (apartado 13).</span>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-right-from-bracket"></i></span> Salir de la aplicación</div>
+      <p><span class="ruta">Menú → Sesión → Salir</span> muestra el estado de la copia y la actividad del día, y ofrece <strong>«Crear copia de seguridad»</strong> antes de <strong>«Salir ahora»</strong>. Los registros quedan guardados en el dispositivo.</p>
+    </div>
+  </div>
+
+  <!-- 19 -->
+  <div class="seccion" id="s19">
+    <div class="seccion-header"><div class="seccion-num">19</div><h2>Apariencia, instalación y avisos</h2></div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-palette"></i></span> Apariencia</div>
+      <p><span class="ruta">Menú → Pantalla → Apariencia</span>: tema <strong>Claro</strong>, <strong>Oscuro</strong> o <strong>Auto</strong>, y tamaño del texto (Pequeño, Normal, Grande o Muy grande, o con los botones A− y A+). «Restablecer» vuelve a los valores iniciales.</p>
+    </div>
+    <p class="subtit">Instalar la aplicación</p>
+    <div class="pasos">
+      <div class="paso"><div class="paso-num">1</div><div class="paso-contenido"><strong>Abra el menú y pulse «Instalar app»</strong><span>Si el navegador lo permite, aparece el aviso de instalación. Acéptelo.</span></div></div>
+      <div class="paso"><div class="paso-num">2</div><div class="paso-contenido"><strong>Alternativa en Chrome</strong><span>Menú ⋮ → «Añadir a pantalla de inicio». En el ordenador, icono de instalación de la barra de direcciones.</span></div></div>
+    </div>
+    <div class="aviso info">
+      <i class="fa-solid fa-circle-info aviso-icon"></i>
+      <span>La aplicación instalada y la del navegador comparten los mismos datos.</span>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico"><i class="fa-solid fa-scale-balanced"></i></span> Aviso legal, privacidad y cookies</div>
+      <p>Al final de la pantalla principal hay tres enlaces: <strong>Aviso legal</strong>, <strong>Privacidad</strong> y <strong>Cookies</strong>. Cada uno abre su texto en una ventana.</p>
+    </div>
+  </div>
+
+</div>
+
+<a href="#inicio" class="arriba" title="Volver al índice" aria-label="Volver al índice"><i class="fa-solid fa-arrow-up"></i></a>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p><strong>ACTOS · Registro de Actuaciones</strong> — Manual de usuario v2.1</p>
+  <p style="margin-top:4px;">Desarrollado por <strong>Antonio Contreras Manarel</strong></p>
+  <p style="margin-top:4px;"><strong>Ayuntamiento de Torrevieja</strong> · Diciembre de 2026</p>
+  <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Volver a la aplicación</a>
+</div>
+
+<script>
+var PLANTILLAS_WORD = {
+  '11': { nombre:'Plantilla_Factor_1_1.docx', datos:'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' },
+  '12': { nombre:'Plantilla_Factor_1_2.docx', datos:'UEsDBAoAAAAIAC+PkV0GOMtz7AAAAJkDAAAcAAAAd29yZC9fcmVscy9kb2N1bWVudC54bWwucmVsc62TTWrDMBCFryJmX8tO21BKlGxKIduQHECVxz/U0ghpUpLbV6FNakMwXWg5b6Q3n+ah1eZkB/GFIfbkFFRFCQKdobp3rYLD/v3hBTbr1Q4HzelE7HofRbriooKO2b9KGU2HVseCPLrUaShYzakMrfTafOoW5aIslzKMPWDqKba1grCtKxD7s8f/eFPT9AbfyBwtOr4zQkY+DxiTow4tsoKfukg+IO+PX+Qc7472A0Pa4x/BTZqDeMwJ0RCxIx6v4SbNQTxlDQKZ06PHUfwqcwjPOREM2UtrhHBV5hCWuaPAMM0BQ3WdLyd/bP0NUEsDBAoAAAAIAC+PkV04UMiFwg4AABPnAAARAAAAd29yZC9kb2N1bWVudC54bWztXUtv20gS/isNAQFmMImphyU/MM6AluREgSwZkpyd2SCHFtmyOuFD2yT9CHLZHzCHwR4W2FP+QA6LOSwwx+iPbXWT1JNyJFuWabt8sPjoLjar6quq7mp2//zLpW2RcyY87joHmdxWNkOYY7gmd84OMqedoxe7GeL51DGp5TrsIHPFvMwvL3++2DddI7CZ4xMg4Hj7FwPjINP3/cG+pnlGn9nU27K5IVzP7flbhmtrbq/HDaZduMLU8tlcVh0NhGswz4OnlalzTr1MRM6ep+YOmAM3e66wqQ+n4kyzqfgYDF4A9QH1eZdb3L8C2tlSTMY9yATC2Y9IvBg1SFbZDxsU/cQ1xDLPDatUIg6oJ2qCWdAG1/H6fDB+jZtSg5v9mMj5dS9xbluZkQhy27eTQUXQC/gZE1ym+WZYybbCll9PMZddQiKSxKjGMk2YfmbcEptyZ/zgG7Fmgrm54moE8rMEBme3E84r4QaDMTV+O2o15+OIlsT1CrQiIU++mne7xrT7dDBCoHG5HLFI7yS9bc3oU+GzyzGN3MpEitqetjtPKH8DQvCC+dw8qcLKpEqabNUcoSV1eYYQtGqO0pJKPUsp4eVKN6OUn6e0czNKhXlKuzejNKdOYEg+3oAUH2OM2gVzZQo7mu2azCqMjWGuZLAl4RFjbTcCq2aM30fS4Uu2J6ZTGtHhk+25WWMmCHimb/ZXopKPbbMm61Kf9qnXn6S4mjkDvMbkrmzJI9vYr505rqBdCyiB5yBg/In0rhkZ+HRd80r+DtS/EyF/PjI2aLBLX4tP6txhnjrzBtQAeRKoyMBnAcXi3l4GTmnPZxBt7BTlicWlEc5v5+KTViAfTgPfzSgy3DHlHdbzDzKFbFYWE/ysH52pIh8MuHhOrYOMAXEEE/KqNmpi+C887qry3XLYQh5X61HLY9Hjyl7CVcO1XBFfz2aL+l45vOF9iq8WSvGVMYX4mjhyHV9epZ7BwX/pglNLvonhTZww6vm6x+nEpb7ueKPy4VtFb6LCT8Vj4NZAMI+Jc5Z5eaSXO80WyW3lt8jRaaNcazaqbaJXavJIr1fbkoQfEgqZdCuJZifkuV3MPiqB5hMEmt+4QHNbpNYA8emVZgskeaK3dFLXyUmrWTktd2pvaxW9kihTv2tFPxH9rvU3aIB/NQD65iWVrYEYc68EONSiAjUlmtkiI7FAiUMwGNBnUmfuIGaLDGUspt5f8lVyVP7JC96ng0zENCny1Wp0Xd937dXqKF1arQoHmZjs9U0qvV2lkjbHwq5Vp1du4I+43uOXzByXHYnuleCmPDyD37JrTctOmyrih3UitTKo47cH0D+MJfiaUXj8HCS0cRXfCP/HZ99RG+MR6oQ2+17GMRXjF5zlRik79TaLbo+avqhA3M7k+9pEO851i585iVYyFtxajPrqJn3SoM+Zc1nkzo25kuasMd9OMObbmzbmjebxYatKfiP6SbVer1Wa7f0p2z3DjoRX7SYy4BGyirybZ9b7BEenhfZKG9s9tH5o/dD6pRDSlUYNzd1CcwfcQfuG9u029i0BAGjt7s3aVdudWqOJFm+hxTs5BRY135MX5F252ui0mqRJ6qev9BapVEmnpR/qb5rfN4naaKhjTZAo5osToIjO1juq9R1o3JNa5BPUIr9ptXjNiGDU4p+o6RKLesTjZwGXFtAjvcAxuAuSI9Tk8ohacCyY4Z5xE4oyB2oQm9kuPI6YbECFT2VqmVrEDAT4SkaYRa5D5DqsUvWolNUL6WTvu9zWt7+IRvLw8560mc08XzDgFXmnD/+YgRuq5YhvWzjG+jTHWAv5eMx/6nI+G0d1S10u5PduOFC7evA+bvGTCN69vsRTj1vjRM64vvLPozjaYlTEnLk24s/lrw/5974X8o8ILIr59x7LmMZGEnRH6m/WM+R25z1DfG1znqGjt6r6OMO6OF5dDr1jC4LoRfQieu+6lz78XW9Df7NdPT6pDv/QG5WmTK+rqRPDfzUQzYhmRPODQXOj9rZal6NHldpRrXxa7yTOjVkNwVHojghGBCOC7xzBrWr7pNlo64e1upzZRvT26TEcpCUx9sT61t8D9u5tgb2LwMZU0Mt4qg84boi99XLnVFfRN8ldk/7BABwBi4C9L8DKLJKMs2X3GUGKIEWQpg+kuuVTopFjZnL5e0g/0NtD9Wl1hxGqCNX0QRX7vAh5hPwDh/yiPm8ew2kELAI2hYDFPi+CFEGabpBinxehilB9hFDFPi9CfgnIJyAizQYghvxjBXmn2cEp0QjGNYCxeGswXv/R5QRyEoBzR7hBSCAkEBJrggT20hASTwUSUW9Iu1jz2gfRygURa3N3saLn2tY+iOPjpIg4cT3PVETEJ8wx1XIG8pt7aAM3QQbDPx0ygPZblLxhPeoHQi5fQNpQRa5zkPzx+R1g6T4Evo4uUGl7Z3v3cFbgueK8wONrG1yRd/insAOQrCuk3KnPz2kke1eEst8nJ4HjB5EiHJDK8Cv1yPDfpMHPmSULm7zHjcDyqSkvt5g3cB2Pyn0fTLhEvcCGA/Lty+dvX9RAChDJPi+Sb/+Lhlfk6Y46V6MuBySHKnW9SiUv4pEOlWpXW2/l58ZtUv2109KbrUqtobfk+Q/Hw98bteMmKWaf/bhPctln5DMp6y293Km2hr+3O7Wy3tbKzeOTevWN+sBiVCMnk9DhesJQM69qHg//+au8p5dPj0/r+mG9uk8K2Web0p07WVE6nWvvpMI3taKFd8D4TIl4Y/BKBxveNdK4DE4qWJO8BNMWOXGFjPfpB0bowOKG3EFgn3hR/OIRsAWCQueFO1TI8yetXs9QvRap10/EoBAUgfUffvV80CNPk3tcWeyDCnRQbVBtktTmADUDNSNRM3zXp9by/eeEEHVAz9ihYPTjoYpQF4StxVxpInAt3WBvm9JU4FrCrVDmhJnfgv7OSbNdCyfKvqo2qi29Hs6gbcdTaNV+N62qXq/9Xa/oy293c8uuihwuHUm8kNtei8S7rt9PX1clFesxVnA5T1zO8+Z8ey7XilVDax6zB2z4X1fyzOZkEAAHXXn3rtUqzexZdj1m1KgJjeqzaCBW6ZLapZUY8HjuBNSkT9tMpXJEJRWsWbCoNVVrXw+EO+Dwa4KpCi3Tc6lSJHDCwFYq2pPWKzW/DHVrkW5RQ2WVlHYJdsYhOJCju5vLJ2JUvFGBVz2fTiyT/1wFNfQKGj85inYFujCdQPxHwJS98Sl0dD0SD9RSoNCnjvJigncD6drA6BiuEMyAKCl6ELVlYhO8HpeDu8pYxSO/8CxpyQj1mRNmN6FFXuARhxnMk89mqI2PVRs7rswkSb2atEOgTKClThSAR1ZpQnmUuqgcglKY0OF5Aekxo0+lRnuG4INQma6IM/zLZkLV43J45JxFuo9a9Ui16gSa6btgiZhlQTjkgT1xQVu4rwzN+XhWhTJETzo6SuW4cCpYQ35AxUDFSFIMOQ1vcd76JzQoqDcL9WY2dw3xyUTc/aMKZeS4EJNRNDUCJsCNQQQUWNSE6tJfheXtMJ5mcgDADAyfn0sCt0pjJcz13Z7c56yAKas7UIvCFjmuHjdbNZ28OW135Krkeqf2Vie/kUq1o9fr1YT01XrFfNvJmN8V8oIJdd1o66JNmslCgi0obNwWfL4fH5GOl//25duXu0+dpHd+/2prGa8J13ub74KuQ46FwnauWJyTYyocepuPJuRLP0yFL2fYa6QRD1zBZZ8ZPjXpvW7xmmYekncVNVrTVV1zL5GjcpPP8WjgmKnv1xztIFzuVNTN7gcGYSp0kQZMeBDSctP1EBgLgVFzTK5G3YFjbhLvUP8flET16RFuQzBf5W09KoRrWTLrhmi4xk341LJYUq4giZOIjQcl3xbz1KeLytT5zJHmDSKpmg0FfRdhsRAW1cuBNfISIomLVzIzxkNGRhm1ePASQfKgpC2/01UCFcwIhAeHgc/V13gYR10HESewmQgRYl/DwhXQkMCQVbBRKD1McCwYVEmFnE8s+klJtqwCgvCj+ftNRaSXWWQmFo0moEIMFc2Zj7Ln4CnC6eLPSZd+cOXs59l5QSaXE32odDOyWxLO89kibTaaFqSKSoThnMS0zHVNsWZOT9EhoG3MGH7tqVyZjF48OYlj+NVhaoUMX1CpmGuOY6ayXpgQ2YTcMSGCCZElN7rADkpaY21MiGBCBOGCCRFMiKD+Y0IEEyKIDUyIbBoWmBB5OiDBhAgmRDAhggkRTIhgQuTRamYaEiLT3wHthAvZ4XdAaxX09hZpDP9zXG01iVqyRI6GTy5Yp1fket4Nvf79xeuiDR/gJ3pi10raDmUvuxPFKFCgpoQ1W2QkKCjxCHdMkTrqcZO9vkmlt6tU0uZY2LXq9MoNxvum9PglM8dlR6J7JbgpD8/gt+xaoWC2i4XdsDGJl7WpmkvthxjVipV0ie10xm14EtvpeH2JkB63xoZkXF9ZvZEtsxgVMWeu34OneP0ePKP7izfhiUss2oQnKqBd3HoXnpXD+oe4VeKR+pt1EbndeRcRX9vgaik6GP6xI0iw/drFCtthIX4Rv4jfDeK3IVdinQ7rFmNYu9jkbsZPzBYgrHEL8xR+643uGyGLkL13yF4DTfTKCHGE+MOH+CoTjtErI2QRsvcOWfTKCPE0bST/QAbE0gzqMNE5meXUSLt6XG13WlV0xIhSRGkaUJq0hUqS+w2TzmsUarS5d7xjYnZykmCxtIxg076Kfponirbl2sJw4oTL5gtmRV+iyQlxgrsCNxpK2UZDadamqW9UJraxei6/aqRySv75xL4M41Ww1SxlQ3ClcuE2V6svi01+OJKz/QXJbeV/TJ4b5zHDD1+g57rwsBbrMcEcg409HevRwPIzROxz8yAjambkuwdn7U+RC8ztZZVd6sNxaRcCEDh2hZwCCrxwhS8o9+NK4COJctcHmd3tSTO1Gxqt0BMDocj1hxYtutlXPZmDzE5WPSNsM1jM8O5Z4EeeMHpWI7A78BLqzHQNOTEosp4n3Df64QzsUIwxIzTZAvNKHUCVQHL25f8BUEsDBAoAAAAIAC+PkV29nawR4gIAAMoNAAAPAAAAd29yZC9zdHlsZXMueG1svVbbUtswEP0Vj9/BieMEyGCYNDQDM502Q2H6rMhyrEEXV5IJ6dd35VtCHJdAXN6yFx2ds7uO9vL6hTPnmShNpQjd/mnPdYjAMqJiGbqPD7OTc9fRBokIMSlI6K6Jdq+vLldjbdaMaAeOCz3mOHQTY9Kx52mcEI70qUyJgGAsFUcGTLX0OFJPWXqCJU+RoQvKqFl7fq83cksYdQiKjGOKyY3EGSfC5Oc9RRggSqETmuoKbXUI2kqqKFUSE61BMmcFHkdU1DD9oAHEKVZSy9icgpiSUQ4Fx/u9/BdnG4Dh+wD8GoDj8d1SSIUWDGoPTBwAc235I4lvSIwyZrQ11VyVZmnlLfrjrMbPiIWu33O9wjPVuz41k8JYL9KY0tCdKIrg6tUY6y2DIG0mmqItVzIRus4HKK+82Nulk9ZWkbXDPZ8kwDPrFESmSKGlQmlir8hDd1HoPlDDSC5cIE4qCYU3V7FAmkQ/RBX5blvMipAgL2af//csnwNvb8WGo2bFCt+WzJzeoRJuCbJfVb+hogw4/S6VYMmkqlv99Sz4MqwEVd6B35RY+I6U6LdK9D9Zor+ni34XXRy0Shz8N4n9WXBzdt6QGOyRGHQgMWiVGHQpkeYGnWrvHz09UsqwVcrwEwbySPKjVvKjTxi1j5L/aZQUywb10t0h70WBlc/PR8l+o9rM68guZxt1NuG3uG84ttPACcBhQ9TrhkNMMSqemh2vI/tuLx/TmqJ90IvEjM4VlQr2rCr34qKMiIRG5FdCxCNgbRc0q1LtQlQ9r6+mozccDab9w6Zjv9KZlEZIQ+5JTBTsm82nPS4zHFWndCVdE05vaRQR8UYlYC02E0aX9W06gzZorGhqjvk2KvUPMOXtwo2NvjVsdiYq/zbsFMp+fB3ScitKEbb/N7AixtBJGAArB64m9qmpjfvMLqkoM7IsTnn8HdvosfNUS9+tapXg2AxnU52Dx6mt0J0N28fKU/3SV38BUEsDBAoAAAAIAC+PkV1vw+h4XQEAALsCAAARAAAAZG9jUHJvcHMvY29yZS54bWylkl1rwjAUhv9KyX0bU5mOUiP7wKsJsjk2diMhOWpYkpbk+PXvl1atk3m3y8P75OF8pBzvrUm24IOu3IiwrEcScLJS2q1G5H0+Se9JElA4JUzlYEQOEMiYl7IuZOVh5qsaPGoISfS4UMh6RNaIdUFpkGuwImSRcDFcVt4KjKVf0VrIb7ECmvd6A2oBhRIoaCNM685ITkolO2W98aYVKEnBgAWHgbKM0QuL4G24+aBNfpFW46GGm+g57Oh90B242+2yXb9FY/+Mfk5f3tpRU+2aTUkgvFSyQI0G+MwIh9oYsZgIiZVfsEVe0i5uQOlBxIS/wkoH9FWiIHmQuBEy3gRCS5+ZZvFGBJzGCy01qMcDf3epExZUSf9mDe5hq5vrctYSXVmelnV0g0rikMVxJefko//0PJ8QnvfyQcrylA3nbFjcDYs+y/p5/tW0duW4SO2piX9ZzxLedn794fgPUEsDBAoAAAAIAC+PkV1srnn+bwIAAGQMAAASAAAAd29yZC9udW1iZXJpbmcueG1szZfbjtowEIZfJfI9OIFwULTZVdvVVlQ9SaUP4CQGLHyIbCcsz9CL3rW3fbY+ScdJCIdKKwhaiRuMPTPf/D6Mrdw9PAvulVQbpmSMgr6PPCpTlTG5jNH3+VNvijxjicwIV5LGaEsNeri/20SyEAnV4OYBQZpok6cxWlmbRxibdEUFMX3BUq2MWth+qgRWiwVLKd4oneGBH/jVv1yrlBoDnHdElsSgBif+p6mcSjAulBbEQlcvsSB6XeQ9oOfEsoRxZrfA9sc7jIpRoWXUIHqtIBcS1YKaZhehz8lbhzyqtBBU2ioj1pSDBiXNiuX7aXSlgXG1g5QvTaIUHLVbEITX7cGjJhto9sBz5Gd1kOC18peJgX/GjjhEG3GOhOOcOyWCMLlP3GlpDhY3GF0GGJwC8uV1m/NeqyLf09h1tJlctyxX2Bewmk0+nJq5Tsy3FcmhAkUazZZSaZJwUARb5sGqe+5YI3flkMRYTVL7uRDeUW+WwdWFnHOkKdxW2g3Wt9ObhaX6raZkHSO/ooiCW/aRlpTPtzkFUEk4qN8mmmWfnI07G8LOl5ccHBg0LrpKYKFEoc5L6lI6nyrfDhPUcXA5Pol2MCk4p7Ylzulza/r7+2c7/iHdjXK6aNzzr9o1TGZgc8MxmgyckmhF5LK6pIdj3/nixhlXrFPxweuI/3Gp+CAMO6gfvIr6X38uVT8Ixh3UD2/k4Aym0w7qwxs5OSC2g/rRjZyccNilasc3cnJGfpeqndyK+kmXqp3eiPpxeF7V4qMXsVHlVb/183jygs6yk0kA5Qt8CMArSA/evHbKB7Z9FD4Kq/rSJccH3wf3/wBQSwMECgAAAAgAL4+RXR+jkpbmAAAAzgIAAAsAAABfcmVscy8ucmVsc62Sz0oDMRCHXyXMvTvbVkSkaS9S6E2kPkBIZneDzR8mU61vbyiKVuraQ4+Z/ObLN0MWq0PYqVfi4lPUMG1aUBRtcj72Gp6368kdrJaLJ9oZqYky+FxUbYlFwyCS7xGLHSiY0qRMsd50iYOReuQes7Evpiecte0t8k8GnDLVxmngjZuC2r5nuoSdus5bekh2HyjKmSd+JSrZcE+i4S2xQ/dZbioW8LzN7HKbvyfFQGKcEYM2MU0y124WT+VbqLo81nI5JsaE5tdcDx2EoiM3rmRyHjO6uaaR3RdJ4Z8VHTNfSnjyMZcfUEsDBAoAAAAIAC+PkV3Sd/y3bQAAAHsAAAAbAAAAd29yZC9fcmVscy9mb290ZXIxLnhtbC5yZWxzTYxBDgIhDEWvQrp3ii6MMcPMbg5g9AANViAOhVBiPL4sXf689/68fvNuPtw0FXFwnCwYFl+eSYKDx307XGBd5hvv1IehMVU1IxF1EHuvV0T1kTPpVCrLIK/SMvUxW8BK/k2B8WTtGdv/B+DyA1BLAwQKAAAACAAvj5FdGkCdQfcBAADECAAAEAAAAHdvcmQvZm9vdGVyMS54bWzlll1u2zAMx69i6D1RXGRZYcQp0nQt9rChQNMDqLIcq7U+QCp2u9vsLLvYpPgjWYcEaYMBBfZiyRT545+kYHh68azKqBKA0uiUxMMRiYTmJpN6lZL75fXgnFzMpnWSO4i8q8aktjwlhXM2oRR5IRTDoZIcDJrcDblR1OS55ILWBjJ6NopHm50FwwWi5y6YrhiSFqf+phkrtD/MDSjm/CusqGLwtLYDT7fMyQdZSvfi2aNJhzEpWYNOWsSgFxRCkkZQu3QRcEzeJuTK8LUS2m0yUhCl12A0FtJuy3gvzR8WHaQ6VESlStKPIB6fNoMrYLVftsBj5GdNkCob5YeJ8eiIiQREH3GMhD9zdkoUk3qb+F2t2Wlu/OltgLPXALs6bTg3YNZ2S5On0b7qp56lxZtY7ZB3S8PTxNwVzAoSPih287iFsDzyqE4qVqYE5KpwhM6mtD9sHs2em9JA5zsZfx6fXwbnOsEfnTWedJYFvrbBtdEuWBly6ds6B8l8bZ6LOy+CoZujZDumYq6x92/UtYpc6EyClnHfWgsCBVS+wNtfP1dSsyh4usb/49eSl9miYEFTu1u+WF/Vg/ClNEmlRgdL8byv6vnNl8Dr3Q5QUVgGzIkGvMdJ6KyT+PHbt6cpUSb+s2vw/f5buAl3/+4q0M33g25+S2a/AVBLAwQKAAAACAAvj5FdBFRbw5EBAAD/BwAAEwAAAFtDb250ZW50X1R5cGVzXS54bWy1VctOwzAQ/JUoV9S4cEAIteXA4wgcyge49iY1xF7L3kD796zThxTUQKHklvXM7KzXI2Vys7J19g4hGnTT/LwY5xk4hdq4apq/zB9GV/nNbDJfe4gZU12c5ksify1EVEuwMhbowTFSYrCSuAyV8FK9yQrExXh8KRQ6AkcjSj3y2eQOStnUlN1uzlPraW5s4ntX5dn9io8346RafKt49dCVtAe/1vwkWVjfUaT6e0Vlyo4i1X0K6X1tlCQminenv2x0tN1mEaBuOXFpfDxjQseA0XiUw1dhqv84GZalUaBRNZYlBS7KJjIb9AM36ZigJmoX8MRZC0bDKT4fGLQPqCBGjqmtiz1ipXGbzTzLQI/Scm+R6GJP2V53kDkirWuIhwfYYCfZ74KgMMCIjT0EMgf8eMBnRqNIxP+8sGoioT3OuqX+pzmkNGnQR9lz60Ff2jV2AYG/Dz/2Hh50iBKRHFJf4vbwsJkHIv7qS/0WHXQEhTYBPSPs0IGfghvJRQ19T7GFB88DhP4wQDjf+Yv2jz77BFBLAwQKAAAACAAvj5FdWHnbIpIAAADkAAAAEwAAAGRvY1Byb3BzL2N1c3RvbS54bWydzkEKwjAQheGrlNnbVBcipWk34tpFdR/SaRtoZkImLfb2RgQP4PLxw8drupdfig2jOCYNx7KCAsny4GjS8OhvhwsUkgwNZmFCDTsKdG1zjxwwJodSZIBEw5xSqJUSO6M3UuZMuYwcvUl5xknxODqLV7arR0rqVFVnZVdJ7A/hx8HXq7f0Lzmw/byTZ7+H7Kn2DVBLAwQKAAAACAAvj5Fd4vyd2pMAAADmAAAAEAAAAGRvY1Byb3BzL2FwcC54bWydzkEKwjAQheGrhOxtqguR0rQbce2iug/JtA00MyETS3t7I4IHcPn44eO1/RYWsUJiT6jlsaqlALTkPE5aPobb4SIFZ4POLISg5Q4s+669J4qQsgcWBUDWcs45NkqxnSEYrkrGUkZKweQy06RoHL2FK9lXAMzqVNdnBVsGdOAO8QfKr9is+V/Ukf384+ewx+Kp7g1QSwMECgAAAAgAL4+RXc/h58LCAQAAnAYAABIAAAB3b3JkL2Zvb3Rub3Rlcy54bWzVlMFu4yAQhl/F4p5gR+1qZcXpYauuequa3QegBMeowCDA9ubtd2wTnO1WUdqcejHGzP/NP4xhffdHq6wTzkswFSmWOcmE4bCTZl+R378eFt/J3WbdlzVAMBCEz1BgfNlbXpEmBFtS6nkjNPNLLbkDD3VYctAU6lpyQXtwO7rKi3x8sw648B7pP5jpmCcRp/+ngRUGF2twmgWcuj3VzL22doF0y4J8kUqGA7Lzb0cMVKR1poyIRTI0SMrJUByOCndJ3klyD7zVwoQxI3VCoQcwvpF2LuOzNFxsjpDuXBGdViS1oLi5rgf3jvU4zMBL7O8mkVaT8/PEIr+gIwMiKS6x8G/OoxPNpJkTf2prTja3uP0YYPUWYPfXNeeng9bONHkd7dG8JpYRH2LFJp+W5q8zs22YxROoefm4N+DYi0JH2LIMdz0bfmtyeuVkfRkOFiO8sMyxAI7gJ7mryKIYA+34eHLD4C3jmAEDWB0Enu58CFZyqHl1kybP7ZCStQEI3axpkk+P+L4NBzVk75iqyEN08yxq4fCKFFEYg+t5OX5PuGQ7LdDRM51V75bLwQRp2vGW2b4tPf8Klb9bwbldOJn4zV9QSwMECgAAAAgAL4+RXdJ3/LdtAAAAewAAAB0AAAB3b3JkL19yZWxzL2Zvb3Rub3Rlcy54bWwucmVsc02MQQ4CIQxFr0K6d4oujDHDzG4OYPQADVYgDoVQYjy+LF3+vPf+vH7zbj7cNBVxcJwsGBZfnkmCg8d9O1xgXeYb79SHoTFVNSMRdRB7r1dE9ZEz6VQqyyCv0jL1MVvASv5NgfFk7Rnb/wfg8gNQSwMECgAAAAgAL4+RXSiOluCgAQAAcwUAABEAAAB3b3JkL3NldHRpbmdzLnhtbKWUwW7cIBCGX8XivosdNVVlxYnaRm1zqHpI+wATwDZaGBBgu/v2HdvrdZJK0W72BNbwf/MzY+bm7q81Wa9C1A4rVmxzlikUTmpsKvbn97fNJ5bFBCjBOFQV26vI7m5vhjKqlOhQzAiAsRy8qFibki85j6JVFuLWahFcdHXaCme5q2stFB9ckPwqL/Jp54MTKkYCfQXsIbIDzv5Pc14hBWsXLCT6DA23EHad3xDdQ9JP2ui0J3b+ccG4inUBywNiczQ0SsrZ0GFZFOGUvLPk3onOKkxTRh6UIQ8OY6v9eo330ijYLpD+rUv01rBjC4oPl/XgPsBAywo8xb6cRdbMzt8mFvkJHRkRR8UpFl7mXJxY0LgmfldpnhW3uD4PcPUa4JvLmvM9uM6vNH0Z7QF3R9b4rs9gHZr8/GrxMjOPLXh6gVaUDw26AE+GHFHLMqp6Nv7WbJw4UkdvYP8FxK6hWqCcZHwMqV7hZ5S/pPyhQNI0y4ayB1OxGkxUbDozT4l19zgPsOVkcc1o24Uz6joKECx5fTGBfjo5peRrTr7Oy9t/UEsDBAoAAAAIAC+PkV2LhjnExQEAAMYIAAARAAAAd29yZC9jb21tZW50cy54bWyl1N1y4iAYBuBbcThXklhTN9O0J53t9HjbC6CAwjT8DKDRu19SJUmXnU6CR+ok35OX18DD00k0iyM1litZg3yVgQWVWBEu9zV4f/u93IKFdUgS1ChJa3CmFjw9PrQVVkJQ6ezCA9JW+FQD5pyuILSYUYHsSnBslFU7t/L3QrXbcUwhMaj1Niyy/A5ihoyjJ9Ab+WxkA3/BbQwVCVCewSKPqfVsqoRdqgi6S4J8qkjapEn/WVyZJhWxdJ8mrWNpmyZFr5PAEaQ0lf7iThmBnP9p9lAg83nQSw9r5PgHb7g7ezMrA4O4/ExI5Kd6QazJbOEeCkVosyZBUTU4GFld55f9fBe9usxfP8KEmbL+y8izwoduO3+tHBra+C6UtIxr29eZqvmLLCDHnxZxFE24r9X5xO3SKkO6vrKvb9ooTK31HT5fqhzAKfGv/YvmkvxnMc8m/CMd0U9MifD9mSGJ8G/h8OCkakbl5hMPkAAUEVBiOvHAD8b2akA87NDO4RO3RnDK3uFk5KSFGQGWOMJmKUXoFXazyCGGLBuLdF6oTc+dxagjvb9tI7wYddCDxm/TXodjrZXzFpiV/7au7W1h/jCkKYCPfwFQSwMECgAAAAgAL4+RXWPtXtYdAQAAQwMAABIAAAB3b3JkL2ZvbnRUYWJsZS54bWyd0d1uwiAUB/BXIdwrtZmNaazeLEt2vz0AArVEDqfh4NS3H622a+KN3RUQ8v/lfGz3V3DsxwSy6Cu+WmacGa9QW3+s+PfXx2LDGUXptXToTcVvhvh+t72UNfpILKU9laAq3sTYlkKQagxIWmJrfPqsMYCM6RmOAmQ4nduFQmhltAfrbLyJPMsK/mDCKwrWtVXmHdUZjI99XgTjkoieGtvSoF1e0S4YdBtQGaLUMbi7B9L6kVm9PUFgVUDCOi5TM4+KeirFV1l/A/cHrOcB+RNQKHOdZ2wehkjJqWP1PKcYHasnzv+KmQCko25mKfkwV9FlZZSNpGYqmnlFrUfuBt2MQJWfR49BHlyS0tZZWhzrYXafXHew+zLY0AIXu19QSwMECgAAAAgAL4+RXdJ3/LdtAAAAewAAAB0AAAB3b3JkL19yZWxzL2ZvbnRUYWJsZS54bWwucmVsc02MQQ4CIQxFr0K6d4oujDHDzG4OYPQADVYgDoVQYjy+LF3+vPf+vH7zbj7cNBVxcJwsGBZfnkmCg8d9O1xgXeYb79SHoTFVNSMRdRB7r1dE9ZEz6VQqyyCv0jL1MVvASv5NgfFk7Rnb/wfg8gNQSwECFAAKAAAACAAvj5FdBjjLc+wAAACZAwAAHAAAAAAAAAAAAAAAAAAAAAAAd29yZC9fcmVscy9kb2N1bWVudC54bWwucmVsc1BLAQIUAAoAAAAIAC+PkV04UMiFwg4AABPnAAARAAAAAAAAAAAAAAAAACYBAAB3b3JkL2RvY3VtZW50LnhtbFBLAQIUAAoAAAAIAC+PkV29nawR4gIAAMoNAAAPAAAAAAAAAAAAAAAAABcQAAB3b3JkL3N0eWxlcy54bWxQSwECFAAKAAAACAAvj5Fdb8PoeF0BAAC7AgAAEQAAAAAAAAAAAAAAAAAmEwAAZG9jUHJvcHMvY29yZS54bWxQSwECFAAKAAAACAAvj5FdbK55/m8CAABkDAAAEgAAAAAAAAAAAAAAAACyFAAAd29yZC9udW1iZXJpbmcueG1sUEsBAhQACgAAAAgAL4+RXR+jkpbmAAAAzgIAAAsAAAAAAAAAAAAAAAAAURcAAF9yZWxzLy5yZWxzUEsBAhQACgAAAAgAL4+RXdJ3/LdtAAAAewAAABsAAAAAAAAAAAAAAAAAYBgAAHdvcmQvX3JlbHMvZm9vdGVyMS54bWwucmVsc1BLAQIUAAoAAAAIAC+PkV0aQJ1B9wEAAMQIAAAQAAAAAAAAAAAAAAAAAAYZAAB3b3JkL2Zvb3RlcjEueG1sUEsBAhQACgAAAAgAL4+RXQRUW8ORAQAA/wcAABMAAAAAAAAAAAAAAAAAKxsAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAAKAAAACAAvj5FdWHnbIpIAAADkAAAAEwAAAAAAAAAAAAAAAADtHAAAZG9jUHJvcHMvY3VzdG9tLnhtbFBLAQIUAAoAAAAIAC+PkV3i/J3akwAAAOYAAAAQAAAAAAAAAAAAAAAAALAdAABkb2NQcm9wcy9hcHAueG1sUEsBAhQACgAAAAgAL4+RXc/h58LCAQAAnAYAABIAAAAAAAAAAAAAAAAAcR4AAHdvcmQvZm9vdG5vdGVzLnhtbFBLAQIUAAoAAAAIAC+PkV3Sd/y3bQAAAHsAAAAdAAAAAAAAAAAAAAAAAGMgAAB3b3JkL19yZWxzL2Zvb3Rub3Rlcy54bWwucmVsc1BLAQIUAAoAAAAIAC+PkV0ojpbgoAEAAHMFAAARAAAAAAAAAAAAAAAAAAshAAB3b3JkL3NldHRpbmdzLnhtbFBLAQIUAAoAAAAIAC+PkV2LhjnExQEAAMYIAAARAAAAAAAAAAAAAAAAANoiAAB3b3JkL2NvbW1lbnRzLnhtbFBLAQIUAAoAAAAIAC+PkV1j7V7WHQEAAEMDAAASAAAAAAAAAAAAAAAAAM4kAAB3b3JkL2ZvbnRUYWJsZS54bWxQSwECFAAKAAAACAAvj5Fd0nf8t20AAAB7AAAAHQAAAAAAAAAAAAAAAAAbJgAAd29yZC9fcmVscy9mb250VGFibGUueG1sLnJlbHNQSwUGAAAAABEAEQBZBAAAwyYAAAAA' },
+  '13': { nombre:'Plantilla_Factor_1_3.docx', datos:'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' }
+};
+function descargarPlantilla(k){
+  var p = PLANTILLAS_WORD[k]; if(!p) return;
+  var bin = atob(p.datos), bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  var blob = new Blob([bytes], { type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = p.nombre; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+</script>
+</body>
+</html>
